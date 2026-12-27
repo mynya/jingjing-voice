@@ -1,0 +1,3 @@
+refs/* binary
+weights/* binary
+*.py text eol=lf

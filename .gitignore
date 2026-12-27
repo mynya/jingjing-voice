@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+models/
+index-tts/
+*.wav
+!refs/*.wav
+*.bin
+*.ckpt
+*.pt
+*.pth
+.env
