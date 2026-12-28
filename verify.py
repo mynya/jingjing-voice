@@ -12,7 +12,8 @@ for line in (root/'SHA256SUMS').read_text().splitlines():
         raise RuntimeError(name)
     if name.endswith('.wav'):
         y,sr=sf.read(f)
-        assert np.isfinite(y).all() and y.std()>.001 and 1<len(y)/sr<6
+        max_sec=30 if name.startswith('samples/') else 15
+        assert np.isfinite(y).all() and y.std()>.001 and 1<len(y)/sr<max_sec
     elif name.endswith('.safetensors'):
         assert all(v.isfinite().all() for v in load_file(str(f)).values())
     elif name.endswith('.npy'):

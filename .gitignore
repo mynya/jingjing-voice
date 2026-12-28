@@ -4,6 +4,7 @@ models/
 index-tts/
 *.wav
 !refs/*.wav
+!samples/*.wav
 *.bin
 *.ckpt
 *.pt

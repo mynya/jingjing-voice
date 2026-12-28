@@ -5,9 +5,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 p = argparse.ArgumentParser()
-p.add_argument('engine', choices=['qwen', 'index'])
+p.add_argument('engine', choices=['qwen', 'index', 'breeze'])
 p.add_argument('text')
-p.add_argument('--model', type=Path, required=True)
+p.add_argument('--model', type=Path)
 p.add_argument('--out', type=Path, default=Path('result.wav'))
 p.add_argument('--source', type=Path)
 p.add_argument('--mode', choices=['clear','c','scene'], default='clear')
@@ -16,10 +16,33 @@ p.add_argument('--context', default='')
 p.add_argument('--dtype', choices=['float16','bfloat16','float32'], default='float16')
 p.add_argument('--adapter', choices=['r4','r8'])
 p.add_argument('--scale', type=float)
+p.add_argument('--ref', choices=['xie','daily'], default='xie')
+p.add_argument('--cfg', type=float)
+p.add_argument('--seed', type=int, default=42)
+p.add_argument('--api', default='http://127.0.0.1:8772/v1/audio/speech')
+p.add_argument('--api-key', default='')
+p.add_argument('--print-cmd', action='store_true')
 a = p.parse_args()
-if not a.text.strip() or a.out.suffix.lower() != '.wav' or a.out.exists():
+if not a.text.strip() or (not a.print_cmd and (a.out.suffix.lower() != '.wav' or a.out.exists())):
     p.error('请提供正文和一个尚不存在的 WAV 输出路径')
-if a.engine == 'qwen':
+if a.engine == 'breeze':
+    import breeze
+    style = 'tease' if a.style == 'auto' else a.style
+    breeze.synth(
+        text=a.text,
+        out=a.out,
+        style=style,
+        ref=a.ref,
+        cfg_scale=a.cfg,
+        seed=a.seed,
+        api=a.api,
+        api_key=a.api_key,
+        print_cmd=a.print_cmd,
+        model_gguf=str(a.model) if a.model else 'breeze-tts-2-q8_0.gguf',
+    )
+elif a.engine == 'qwen':
+    if not a.model:
+        p.error('qwen 需要提供 --model')
     import voice, render, mood
     if a.adapter or a.scale is not None:
         p.error('adapter 仅适用于 IndexTTS2')
@@ -30,6 +53,8 @@ if a.engine == 'qwen':
         print(a.mode, style)
         render.read(voice.load(a.model, a.dtype),a.text,a.mode,style,a.out)
 else:
+    if not a.model:
+        p.error('index 需要提供 --model')
     if a.dtype != 'float16':
         p.error('dtype 仅适用于 Qwen3-TTS')
     import os
