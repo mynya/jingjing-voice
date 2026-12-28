@@ -1,6 +1,6 @@
 # 二创大肥鱼哦鲸鲸鲸鱼娘（deepseek娘）声音模型
 
-**作者：B站 [@萌音nya](https://space.bilibili.com/548945918)** ｜ **原仓库：** https://github.com/mynya/jingjing-voice
+**作者：B站 [@萌音nya](https://space.bilibili.com/548945918)** ｜ **原仓库：** https://github.com/mynya/jingjing-voice ｜ **交流 QQ 群：** `1142019937`
 
 **转载说明：** 本项目允许非商业性质的转载、搬运与分享，但**必须清晰附上原作者（B站 `@萌音nya`，https://space.bilibili.com/548945918）以及原 GitHub 仓库地址（https://github.com/mynya/jingjing-voice）**。
 
@@ -86,6 +86,15 @@ uv run --project index-tts python speak.py index "你说的是真的吗？" --mo
 python legacy.py jing-ab s1bert25hz-5kh-longer-epoch=12-step=369668.ckpt jing-ab.ckpt
 python legacy.py kokoro-1 voices.bin custom-voices.bin
 ~~~
+
+## 交流与赞助支持
+
+- **交流 QQ 群**：`1142019937`（欢迎加入反馈问题、分享试听或一起参与项目调优！）
+- 如果觉得这个项目对你有帮助，欢迎给仓库点个 **Star ★**；有条件的小伙伴也可以自愿打赏请作者喝杯奶茶（赞助仅代表对作者整理与调优工作的个人鼓励，不构成任何上游模型或素材的商业授权）：
+
+| 支付宝 | 微信赞赏 |
+| :---: | :---: |
+| <img src="assets/donate-alipay.png" alt="支付宝收款码" width="240" /> | <img src="assets/donate-wechat.jpg" alt="微信赞赏码" width="240" /> |
 
 ## 来源与使用范围
 
