@@ -1,3 +1,5 @@
+# Author: 萌音nya (Bilibili: https://space.bilibili.com/548945918)
+# Repo:   https://github.com/mynya/jingjing-voice (非商业转载须附作者与仓库地址)
 """Gentle sentence-level equalization for the 24 kHz Qwen decoder."""
 import numpy as np
 from scipy.signal import lfilter,welch

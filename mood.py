@@ -1,3 +1,5 @@
+# Author: 萌音nya (Bilibili: https://space.bilibili.com/548945918)
+# Repo:   https://github.com/mynya/jingjing-voice (非商业转载须附作者与仓库地址)
 import re
 names={'natural':'原声','comfort':'安慰','bright':'开心','cling':'撒娇','tease':'俏皮','sleep':'困倦'}
 def choose(text,context='',style='auto',mode='clear'):
