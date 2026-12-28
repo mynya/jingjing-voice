@@ -8,9 +8,11 @@ torch.set_num_interop_threads(1)
 jing=Path(__file__).resolve().parent/'refs'
 refs={'撒娇':('05_408','来来来，让我抱一抱！'),'温柔':('07_434','昨天晚上干什么了，把自己搞得那么累？'),'吃醋':('05_690','出去跟谁鬼混了？'),'轻声':('12_1247','好像都挺喜欢被爱着的感觉吧。')}
 refs['清晰']=('B01_669','好想你能天天陪着我。')
-def load(model):
+DTYPES={'float16':torch.float16,'bfloat16':torch.bfloat16,'float32':torch.float32}
+def load(model,dtype='float16'):
  t=time.time()
- m=Qwen3TTSModel.from_pretrained(str(model),device_map='cpu',dtype=torch.float16,attn_implementation='sdpa')
+ dt=DTYPES[dtype] if isinstance(dtype,str) else dtype
+ m=Qwen3TTSModel.from_pretrained(str(model),device_map='cpu',dtype=dt,attn_implementation='sdpa')
  m.model.speech_tokenizer.model.float()
  print('loaded',time.time()-t,flush=True)
  return m

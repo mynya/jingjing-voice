@@ -26,6 +26,7 @@ python speak.py qwen "那我再陪你一会儿。" --model models/qwen --mode c 
 
 - 默认 clear。温柔 C 用 c。实验版 scene 通过内部接口传入场景指令并做轻度均衡，效果受依赖版本影响。
 - 默认 auto 按文字和可选的 --context 上文匹配规则。也可指定 --style natural、bright、comfort、cling、tease 或 sleep。固定旧参考音可直接指定中文名 清晰、温柔、撒娇、吃醋、轻声。
+- 默认以 `float16` 在 CPU 加载，支持通过 `--dtype float16|bfloat16|float32` 切换加载精度。在纯 CPU、内存受限环境使用 `Qwen/Qwen3-TTS-12Hz-0.6B-Base` 时，若采样阶段出现 `RuntimeError: probability tensor contains either inf, nan or element < 0`，请改用 `--dtype bfloat16`（如 `python speak.py qwen "你说的是真的吗？" --model models/qwen-0.6b --style natural --dtype bfloat16 --out clear.wav`）。注意：`0.6B Base` 适合低内存流程验证，音色还原与情绪表现不代表推荐的 `1.7B Base`。
 - 改语境规则看 mood.py，改参考音组合、标点和随机种子看 render.py 与 voice.py，改均衡看 clarity.py。这里没有千问微调权重。
 
 ## IndexTTS 2 原版与两组实验权重

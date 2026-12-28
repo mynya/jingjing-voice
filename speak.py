@@ -13,6 +13,7 @@ p.add_argument('--source', type=Path)
 p.add_argument('--mode', choices=['clear','c','scene'], default='clear')
 p.add_argument('--style', default='auto')
 p.add_argument('--context', default='')
+p.add_argument('--dtype', choices=['float16','bfloat16','float32'], default='float16')
 p.add_argument('--adapter', choices=['r4','r8'])
 p.add_argument('--scale', type=float)
 a = p.parse_args()
@@ -23,12 +24,14 @@ if a.engine == 'qwen':
     if a.adapter or a.scale is not None:
         p.error('adapter 仅适用于 IndexTTS2')
     if a.style in voice.refs:
-        voice.synth(voice.load(a.model), a.style, a.text, a.out)
+        voice.synth(voice.load(a.model, a.dtype), a.style, a.text, a.out)
     else:
         style = mood.choose(a.text,a.context,a.style,a.mode)
         print(a.mode, style)
-        render.read(voice.load(a.model),a.text,a.mode,style,a.out)
+        render.read(voice.load(a.model, a.dtype),a.text,a.mode,style,a.out)
 else:
+    if a.dtype != 'float16':
+        p.error('dtype 仅适用于 Qwen3-TTS')
     import os
     os.environ['HF_HUB_OFFLINE']='1'
     if a.source:
