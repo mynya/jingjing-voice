@@ -2,10 +2,10 @@
 
 Author: 萌音nya (Bilibili: https://space.bilibili.com/548945918)
 Repo:   https://github.com/mynya/jingjing-voice
-Thanks: Bilibili @ms2308 (MTNode cloud compute)
+Thanks: Bilibili @ms2308 (cloud compute)
 
 Supports:
-1. OpenAI-compatible `/v1/audio/speech` multipart endpoint (e.g. MTNode Breeze plugin or local server)
+1. OpenAI-compatible `/v1/audio/speech` multipart endpoint (local Breeze server)
 2. Printing ready-to-run `breeze-cli` (Breeze-TTS-2.cpp) commands with `--print-cmd`
 """
 

@@ -6,7 +6,7 @@
 
 这是一个中文合成语音二创项目，与 DeepSeek 官方无关。目标是让鲸鱼娘保留明亮、甜、略带慵懒和一点“屑感”的姐姐音，开心、害羞、撒娇和带哭腔的时候也听得出是同一个角色。
 
-**特别致谢：** 感谢 B站 **@ms2308** 提供云端算力支持（MTNode 工作站云算力），帮助完成 Breeze TTS 2 的多轮长句音色与情绪调优。
+**特别致谢：** 感谢 B站 **@ms2308** 提供云端算力支持，帮助完成 Breeze TTS 2 的多轮长句音色与情绪调优。
 
 **欢迎帮忙调声音。** 最想解决的问题是情绪一加强音色就变，长句容易赶，轻声时咬字发糊。可以只改一个参数，或在 Issues 留下一处听得出的差异。提交改进时请附同一句话的前后对比，见 [试听与贡献指南](CONTRIBUTING.md)。
 
@@ -22,7 +22,11 @@
 
 ## Breeze TTS 2（慵懒屑感长句版）
 
-基于上游 [BreezeBlue/Breeze-TTS-2](https://huggingface.co/BreezeBlue/Breeze-TTS-2)（推理源码 [breezeblue-ai/breeze-tts](https://github.com/breezeblue-ai/breeze-tts)，低显存 / AMD 显卡可用社区 [Breeze-TTS-2.cpp](https://github.com/HoppouAI/Breeze-TTS-2.cpp) Vulkan/GGUF 版，或直接在 MTNode 工作站使用云端算力）。
+基于上游 [BreezeBlue/Breeze-TTS-2](https://huggingface.co/BreezeBlue/Breeze-TTS-2)（推理源码 [breezeblue-ai/breeze-tts](https://github.com/breezeblue-ai/breeze-tts)）。按本机配置可选择以下跑法：
+
+1. **有 12 GB+ N 卡**：直接跑官方原版 Breeze TTS 2（下载约 **7.7 GB**，满血 BF16 效果）。
+2. **只有 8 GB N 卡、AMD 显卡或普通电脑**：使用社区 [Breeze-TTS-2.cpp](https://github.com/HoppouAI/Breeze-TTS-2.cpp/releases) + `breeze-tts-2-q8_0.gguf` 量化版（下载仅约 **3.3 GB**，支持 Vulkan / CUDA 加速，显存占用约 4.3–5 GB，也支持 CPU 回退）。
+3. **不想折腾 Breeze 或配置更低**：可直接使用本仓库完整保留的**千问清晰版（Qwen3-TTS）**或 **IndexTTS 2 原版**。
 
 实测要点：
 - **用 10 秒多句参考母带锁住音色**：单条 2 秒参考音在强情绪下容易变声，仓库新增两套由已有 44.1 kHz 公开片段等响度拼接的 10 秒参考母带：
@@ -34,7 +38,7 @@
   - [samples/Breeze-long-daily.wav](samples/Breeze-long-daily.wav)（日常慵懒长句，`ref_jing_10s` + `clone` + `cfg=1`）
 
 ~~~sh
-# 1) 对接本地/MTNode 的 OpenAI 兼容 Breeze 语音服务（默认 http://127.0.0.1:8772/v1/audio/speech）
+# 1) 对接本地 OpenAI 兼容 Breeze 语音服务（默认 http://127.0.0.1:8772/v1/audio/speech）
 python speak.py breeze "[笑] 哟，这不是某位大忙人嘛，怎么，终于想起我来啦？" --style tease --out tease.wav
 python speak.py breeze "哎呀，你可算忙完啦？先歇一会儿，慢慢听你说。" --ref daily --style natural --out daily.wav
 
