@@ -10,7 +10,70 @@
 
 **欢迎帮忙调声音。** 最想解决的问题是情绪一加强音色就变，长句容易赶，轻声时咬字发糊。可以只改一个参数，或在 Issues 留下一处听得出的差异。提交改进时请附同一句话的前后对比，见 [试听与贡献指南](CONTRIBUTING.md)。
 
-## 推荐先试这三版
+## 快速开始 · 默认使用 Breeze TTS 2
+
+**Derived from Breeze TTS 2 by BreezeBlue and licensed for research and non-commercial use only.**
+
+先听 [慵懒调侃](samples/Breeze-xie-tease.wav) 或 [日常长句](samples/Breeze-long-daily.wav)。模型和自托管生成内容仅限研究与非商业使用，详见 [许可](licenses/Breeze-LICENSE.txt) 和 [来源](NOTICE)。GGUF 由 HoppouAI 量化，本项目提供鲸鱼娘参考音、预设和下载工具。
+
+**交给 AI 助手时**，可复制这句话给它：
+
+> 请读 AGENTS.md，在我的电脑上运行 setup_breeze.py 检测配置，按推荐档下载并安装 Breeze，生成一条鲸鱼娘试听。如果现有模型可用，优先复用。
+
+### 1. 选择模型
+
+在仓库根目录用 Python 3.10+ 运行。第一条只检测，后两条用于在当前 Python 环境安装下载工具和下载推荐档。克隆仓库不会自动下载模型。
+
+~~~sh
+python setup_breeze.py
+python -m pip install -U huggingface_hub
+python setup_breeze.py --download
+~~~
+
+| 自动选择顺序 | 推荐环境 | 权重大小（十进制） | 手动选择 |
+| --- | --- | --- | --- |
+| 官方 BF16 | nvidia-smi 报告计算能力 ≥ 8.0 且单卡显存 ≥ 12000 MiB | [约 7.65 GB](https://huggingface.co/BreezeBlue/Breeze-TTS-2) | --variant bf16 |
+| Q8_0 | 其余检测到单卡显存 ≥ 7900 MiB，如 RX 6600 XT 8GB | [约 3.57 GB](https://huggingface.co/HoppouAI/Breeze-TTS-2.cpp/resolve/e4fae6493ffb8bbeacc402d1b36f18dfa18fc8d5/breeze-tts-2-q8_0.gguf) | --variant q8 |
+| Q4_K | 低显存、CPU 或未识别显卡 | [约 2.54 GB](https://huggingface.co/HoppouAI/Breeze-TTS-2.cpp/resolve/e4fae6493ffb8bbeacc402d1b36f18dfa18fc8d5/breeze-tts-2-q4_k.gguf) | --variant q4 |
+
+这些是保守选档规则，文件体积小于运行时所需内存。检测使用 nvidia-smi、Windows 显卡注册表和 Linux DRM 显存信息，不叠加多卡容量。未验证驱动可用性、剩余显存或推理速度。共享显存、虚拟机、混合显卡可能判断不准。下载前可手动改档，例如：
+
+~~~sh
+python setup_breeze.py --variant q4 --download
+~~~
+
+权重默认放到 models/breeze/ 下对应的 q4、q8 或 bf16 子目录。可用 --dir 指定其他根目录。脚本固定上游版本并检查权重 SHA-256。检测到已有文件损坏会停止，请换目录或先备份异常文件。
+
+**GitHub 镜像**：[Q4_K 低显存版](https://github.com/mynya/jingjing-voice/releases/tag/jing-q4-v1) 与上游 Q4_K 整包字节一致，下载时保留 NOTICE 和完整许可。访问 Hugging Face 不方便时，可用 Python 标准库下载 26 个分卷并自动合并。中途断开可重跑，按完整分卷续传。
+
+~~~sh
+python setup_breeze.py --github
+~~~
+
+若已手动下载全部 part00 至 part25 到同一目录，可运行 python setup_breeze.py --merge "./parts"。校验不通过时请检查文件，或用 --dir 另选空目录重试。不要单独加载分卷。
+
+### 2. 让她开口
+
+**Q4 和 Q8** 使用 [Breeze-TTS-2.cpp 运行时](https://github.com/HoppouAI/Breeze-TTS-2.cpp/releases/tag/v0.1.7)。Windows x64 或 Linux x64 可解压对应的 Vulkan 包，保留同目录动态库。把下例的可执行文件路径改成自己的实际位置。CPU 或其他平台请先按上游指引准备兼容运行时。
+
+~~~sh
+python speak.py "你说的是真的吗？" --cli "./bin/breeze-cli.exe" --out demo.wav
+python speak.py "我等你好久啦。" --cli "./bin/breeze-cli.exe" --model models/breeze/q4/breeze-tts-2-q4_k.gguf --style shy --te-cpu --out shy.wav
+~~~
+
+第一条会在默认目录寻找已安装的 GGUF。第二条显式使用 Q4，--te-cpu 将文本编码器放到 CPU 以节省显存。Linux 下请使用实际的 breeze-cli 路径。文件名已存在时请更换输出名。
+
+**官方 BF16** 使用 [上游 Python 环境](https://github.com/breezeblue-ai/breeze-tts)。安装好上游依赖后，在其推理源码目录运行下方第一条，把目录参数替换成上面检测结果的 model 绝对路径。保持服务运行，在另一个终端回到鲸鱼娘项目根目录执行第二条。
+
+~~~sh
+python -m breeze_infer.api "/path/to/models/breeze/bf16" --host 127.0.0.1 --port 8772
+python speak.py "好呀，那我再陪你一会儿。" --ref daily --style natural --out daily.wav
+~~~
+
+只传正文默认选择 Breeze。未指定 --cli 时默认连接本机 8772 端口，未启动服务会提示连接失败。旧的 speak.py breeze、qwen、index 命令仍可使用。
+
+
+## 三种语音引擎对比
 
 | 推荐 | 适合听什么 | 局限 |
 | --- | --- | --- |
@@ -20,13 +83,7 @@
 
 三版都用参考音复现，默认不加载微调权重。仓库提供短参考音、10 秒多句拼接参考母带、推理代码、增量权重和旧版音色参数。基础模型请从各自上游下载。以下命令从本仓库根目录运行，分开使用各自环境。输出文件已存在时请换文件名。
 
-## Breeze TTS 2（慵懒屑感长句版）
-
-基于上游 [BreezeBlue/Breeze-TTS-2](https://huggingface.co/BreezeBlue/Breeze-TTS-2)（推理源码 [breezeblue-ai/breeze-tts](https://github.com/breezeblue-ai/breeze-tts)）。按本机配置可选择以下跑法：
-
-1. **有 12 GB+ N 卡**：直接跑官方原版 Breeze TTS 2（下载约 **7.7 GB**，满血 BF16 效果）。
-2. **只有 8 GB N 卡、AMD 显卡或普通电脑**：使用社区 [Breeze-TTS-2.cpp](https://github.com/HoppouAI/Breeze-TTS-2.cpp/releases) + `breeze-tts-2-q8_0.gguf` 量化版（下载仅约 **3.3 GB**，支持 Vulkan / CUDA 加速，显存占用约 4.3–5 GB，也支持 CPU 回退）。
-3. **不想折腾 Breeze 或配置更低**：可直接使用本仓库完整保留的**千问清晰版（Qwen3-TTS）**或 **IndexTTS 2 原版**。
+## Breeze TTS 2 音色与情绪参数
 
 实测要点：
 - **用 10 秒多句参考母带锁住音色**：单条 2 秒参考音在强情绪下容易变声，仓库新增两套由已有 44.1 kHz 公开片段等响度拼接的 10 秒参考母带：

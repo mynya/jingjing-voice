@@ -13,7 +13,10 @@ import argparse
 import os
 from pathlib import Path
 import shlex
+import subprocess
+import wave
 import urllib.request
+import urllib.error
 import uuid
 
 ROOT = Path(__file__).resolve().parent
@@ -83,7 +86,7 @@ def build_multipart(fields, file_field, file_path):
     return boundary, b''.join(parts)
 
 
-def format_cli_cmd(model_gguf, text, ref_path, ref_text, instruction, cfg_scale, seed, out_path):
+def cli_args(model_gguf, text, ref_path, ref_text, instruction, cfg_scale, seed, out_path):
     parts = [
         'breeze-cli',
         str(model_gguf),
@@ -96,7 +99,11 @@ def format_cli_cmd(model_gguf, text, ref_path, ref_text, instruction, cfg_scale,
     ]
     if instruction:
         parts.extend(['--instruction', instruction])
-    return ' '.join(shlex.quote(x) for x in parts)
+    return parts
+
+
+def format_cli_cmd(*args):
+    return shlex.join(cli_args(*args))
 
 
 def synth(
@@ -111,6 +118,8 @@ def synth(
     api_key='',
     print_cmd=False,
     model_gguf='breeze-tts-2-q8_0.gguf',
+    cli=None,
+    te_cpu=False,
 ):
     if ref not in REFS:
         raise ValueError(f'未知参考母带: {ref}，可选 {list(REFS)}')
@@ -125,6 +134,18 @@ def synth(
     if use_inst:
         mode = 'direction'
 
+    if cli:
+        if not Path(model_gguf).is_file():
+            raise SystemExit('未找到 GGUF，请先运行 setup_breeze.py --download 或指定 --model')
+        args = cli_args(model_gguf, text, ref_path, ref_text, use_inst, use_cfg, seed, out)
+        args[0] = str(cli)
+        if te_cpu:
+            args.append("--te-cpu")
+        subprocess.run(args, check=True)
+        with wave.open(str(out), 'rb') as audio:
+            if not audio.getnframes():
+                raise RuntimeError('生成了空音频')
+        return
     if print_cmd:
         cmd = format_cli_cmd(model_gguf, text, ref_path, ref_text, use_inst, use_cfg, seed, out)
         print(cmd)
@@ -148,8 +169,11 @@ def synth(
         headers['Authorization'] = f'Bearer {token}'
 
     req = urllib.request.Request(api, data=body, headers=headers, method='POST')
-    with urllib.request.urlopen(req, timeout=600) as resp:
-        audio = resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=600) as resp:
+            audio = resp.read()
+    except urllib.error.URLError as exc:
+        raise SystemExit(f'Breeze 请求失败: {exc.reason}。请检查本地服务和端口，或使用 --cli 运行 GGUF。') from exc
     if len(audio) < 44:
         raise RuntimeError('返回的音频数据异常或为空')
     Path(out).write_bytes(audio)

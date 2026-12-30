@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 p = argparse.ArgumentParser()
-p.add_argument('engine', choices=['qwen', 'index', 'breeze'])
+p.add_argument('engine', nargs='?', default='breeze', choices=['qwen', 'index', 'breeze'])
 p.add_argument('text')
 p.add_argument('--model', type=Path)
 p.add_argument('--out', type=Path, default=Path('result.wav'))
@@ -24,13 +24,33 @@ p.add_argument('--seed', type=int, default=42)
 p.add_argument('--api', default='http://127.0.0.1:8772/v1/audio/speech')
 p.add_argument('--api-key', default='')
 p.add_argument('--print-cmd', action='store_true')
+p.add_argument('--cli', help='直接运行本机 breeze-cli 可执行文件')
+p.add_argument('--te-cpu', action='store_true', help='配合 --cli 使用，文本编码器放到 CPU')
 a = p.parse_args()
+if a.te_cpu and not a.cli:
+    p.error('--te-cpu 需指定 --cli')
+if a.cli and (a.engine != 'breeze' or a.print_cmd):
+    p.error('--cli 仅用于 Breeze 本地推理，不能与 --print-cmd 同用')
 if not a.text.strip() or (not a.print_cmd and (a.out.suffix.lower() != '.wav' or a.out.exists())):
     p.error('请提供正文和一个尚不存在的 WAV 输出路径')
 if a.engine == 'breeze':
     import breeze
     style = 'tease' if a.style == 'auto' else a.style
+    if (a.cli or a.print_cmd) and not a.model:
+        from setup_breeze import choose, detect, FILES
+        variant = choose(detect())
+        if variant == 'bf16':
+            variant = 'q8'
+        for tier in (variant, 'q4', 'q8'):
+            candidate = ROOT/'models'/'breeze'/tier/next(iter(FILES[tier]))
+            if candidate.exists():
+                a.model = candidate
+                break
+        if a.model is None:
+            a.model = ROOT/'models'/'breeze'/variant/next(iter(FILES[variant]))
     breeze.synth(
+        cli=a.cli,
+        te_cpu=a.te_cpu,
         text=a.text,
         out=a.out,
         style=style,
