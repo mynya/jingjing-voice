@@ -2,7 +2,7 @@
 
 **作者：B站 [@萌音nya](https://space.bilibili.com/548945918)** ｜ **原仓库：** https://github.com/mynya/jingjing-voice ｜ **交流 QQ 群：** `1142019937`
 
-**转载说明：** 本项目允许非商业性质的转载、搬运与分享，但**必须清晰附上原作者（B站 `@萌音nya`，https://space.bilibili.com/548945918）以及原 GitHub 仓库地址（https://github.com/mynya/jingjing-voice）**。
+**转载说明：** 本项目允许非商业性质的转载、搬运与分享，但**必须清晰附上原作者**（B站 [`@萌音nya`](https://space.bilibili.com/548945918)）**以及原 GitHub 仓库地址**（[https://github.com/mynya/jingjing-voice](https://github.com/mynya/jingjing-voice)）。
 
 这是一个中文合成语音二创项目，与 DeepSeek 官方无关。目标是让鲸鱼娘保留明亮、甜、略带慵懒和一点“屑感”的姐姐音，开心、害羞、撒娇和带哭腔的时候也听得出是同一个角色。
 
